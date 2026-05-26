@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ChinaGo — China Travel App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:#C0392B;--red2:#A93226;--red3:#7B241C;--redp:#FCEAE8;
+  --gold:#C9A84C;--goldp:#FBF5E0;
+  --ink:#140C07;--ink2:#3D2B1A;--mut:#8A7060;--line:rgba(60,30,10,.09);
+  --bg:#F8F3EE;--sur:#FFFFFF;--s2:#F2EDE7;--s3:#EBE4DC;
+  --grn:#1E7D45;--grnp:#E6F5EC;--blu:#1A5C9E;--blup:#E4EEFA;
+  --fs:'Noto Serif SC',serif;--fn:'Outfit',sans-serif;--fm:'DM Mono',monospace;
+  --r:16px;--r2:22px;--sh:0 2px 12px rgba(0,0,0,.07);--sh2:0 6px 28px rgba(0,0,0,.12);
+  --nav:76px;--ease:cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;min-height:100vh;font-family:var(--fn);background:#1A0E08;overflow-x:hidden}
+button{border:none;cursor:pointer;font-family:var(--fn)}
+input{font-family:var(--fn)}
+.shell{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:28px 16px 48px}
+.device{width:390px;flex-shrink:0;background:#0D0807;border-radius:54px;padding:12px;
+  box-shadow:0 0 0 1px #2A1E18,0 0 0 2px #180F0A,0 40px 100px rgba(0,0,0,.8),inset 0 0 0 1px #3A2820;position:relative}
+.screen{background:var(--bg);border-radius:44px;overflow:hidden;height:852px;position:relative;isolation:isolate}
+.pill{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:122px;height:35px;background:#060302;border-radius:20px;z-index:300;pointer-events:none}
+.sb{height:52px;flex-shrink:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 8px;font-size:12px;font-weight:700;position:relative;z-index:10;letter-spacing:.3px}
+.sb-t{font-size:15px;font-weight:700}.sb-i{display:flex;gap:5px;align-items:center}.sb svg{width:17px;height:12px;fill:currentColor}
+.sb-bat{width:25px;height:12px;border:1.5px solid currentColor;border-radius:3px;position:relative;display:flex;align-items:center;padding:2px}
+.sb-bat::after{content:'';position:absolute;right:-5px;top:50%;transform:translateY(-50%);width:3px;height:5px;background:currentColor;border-radius:0 2px 2px 0}
+.sb-bat-f{flex:1;height:100%;background:currentColor;border-radius:1px}
+.sb.lt{color:#fff}.sb.dk{color:var(--ink)}
+.view{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);transform:translateX(100%);transition:transform .38s var(--ease),opacity .38s var(--ease);opacity:0;will-change:transform,opacity;z-index:1}
+.view.active{transform:translateX(0);opacity:1;z-index:2}
+.view.prev{transform:translateX(-28%);opacity:.35;z-index:1}
+.sc{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sc::-webkit-scrollbar{display:none}
+.bnav{height:var(--nav);flex-shrink:0;background:rgba(255,255,255,.94);backdrop-filter:blur(24px);border-top:1px solid var(--line);display:flex;align-items:center;padding:0 4px 10px}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;background:none;color:#C0AEA0;transition:color .2s}
+.nb.on{color:var(--red)}.nb svg{width:23px;height:23px;stroke-width:1.7;stroke:currentColor;fill:none}
+.nb span{font-size:9.5px;font-weight:600;letter-spacing:.3px}
+.nd{width:4px;height:4px;border-radius:50%;background:var(--red);margin-bottom:-2px;opacity:0;transition:opacity .2s}
+.nb.on .nd{opacity:1}
+.ph{flex-shrink:0;background:var(--sur);border-bottom:1px solid var(--line);padding:0 18px 14px;display:flex;align-items:center;gap:13px}
+.ph-bk{width:36px;height:36px;border-radius:50%;background:var(--s2);color:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ph-bk svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.ph-t{font-size:18px;font-weight:700;color:var(--ink);line-height:1.1}.ph-s{font-size:11.5px;color:var(--mut);margin-top:2px}
+.hero{flex-shrink:0;padding:58px 22px 26px;position:relative;overflow:hidden}
+.hk{position:absolute;right:-12px;top:-8px;font-family:var(--fs);font-size:200px;font-weight:900;color:rgba(255,255,255,.055);line-height:1;pointer-events:none;user-select:none}
+.ht{font-family:var(--fs);font-size:26px;font-weight:900;color:#fff;line-height:1.15}
+.hs{font-size:12.5px;color:rgba(255,255,255,.65);margin-top:6px;line-height:1.5}
+.hbr{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.hb{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:none}
+.hb svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
+.card{background:var(--sur);border-radius:var(--r2);border:1px solid var(--line);box-shadow:var(--sh);overflow:hidden}
+.sec{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px}
+.sec-t{font-size:16px;font-weight:700;color:var(--ink)}.sec-a{font-size:12px;font-weight:600;color:var(--red)}
+.tag{display:inline-block;padding:3px 9px;border-radius:6px;font-size:10px;font-weight:600;background:var(--s2);color:var(--mut)}
+.tag.g{background:var(--grnp);color:var(--grn)}.tag.r{background:var(--redp);color:var(--red)}
+.tag.b{background:var(--blup);color:var(--blu)}.tag.gold{background:var(--goldp);color:#7A5D1A}
+.btn{border:none;border-radius:var(--r);font-family:var(--fn);font-weight:700;cursor:pointer;transition:transform .12s,filter .12s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(.97);filter:brightness(.92)}
+.bp{background:var(--red);color:#fff}.bs{background:var(--s2);color:var(--ink)}
+.bbl{background:var(--blu);color:#fff}.bwc{background:#07C160;color:#fff}.bali{background:#1677FF;color:#fff}
+.bb{width:100%;padding:14px;font-size:14px}
+.pbar{display:flex;align-items:center;gap:7px;padding:8px 18px 6px;flex-shrink:0;background:var(--sur);border-bottom:1px solid var(--line)}
+.plab{font-size:10.5px;color:var(--mut)}
+.pc{padding:3px 10px;border-radius:6px;font-size:10.5px;font-weight:700;border:1px solid}
+.pc-b{color:var(--blu);border-color:#B3D4F0;background:var(--blup)}
+.pc-r{color:var(--red);border-color:#F0C0BB;background:var(--redp)}
+.pc-g{color:var(--grn);border-color:#A5D6B7;background:var(--grnp)}
+.tab-row{display:flex;gap:7px;padding:12px 16px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;background:var(--sur);border-bottom:1px solid var(--line)}
+.tab-row::-webkit-scrollbar{display:none}
+.tp{padding:8px 15px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0;border:1.5px solid var(--line);background:var(--s2);color:var(--mut);transition:all .2s}
+.tp.on{background:var(--red);border-color:var(--red);color:#fff}
+.tpd{padding:8px 15px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0;border:1.5px solid var(--line);background:var(--s2);color:var(--mut);transition:all .2s}
+.tpd.on{background:#2C3E50;border-color:#2C3E50;color:#fff}
+.sr{display:flex;align-items:flex-start;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.sr:last-child{border-bottom:none}
+.sn{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.sc-cn{font-size:13.5px;color:var(--ink);font-weight:500;line-height:1.4}
+.sc-en{font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.4}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(20,12,7,.92);color:#fff;padding:10px 20px;border-radius:30px;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;transition:all .3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.ob{position:absolute;inset:0;z-index:200;display:flex;flex-direction:column;background:var(--ink)}
+.ob-art{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 36px 20px}
+.ob-bg{position:absolute;font-family:var(--fs);font-weight:900;color:rgba(255,255,255,.04);pointer-events:none;user-select:none;top:50%;left:50%;transform:translate(-50%,-50%);font-size:260px;line-height:1}
+.ob-ico{font-size:80px;position:relative;z-index:1;margin-bottom:28px;animation:scaleIn .5s var(--ease) .1s both}
+.ob-tit{font-family:var(--fs);font-size:30px;font-weight:900;color:#fff;text-align:center;position:relative;z-index:1;line-height:1.25;animation:fadeUp .5s var(--ease) .2s both}
+.ob-bod{font-size:15px;color:rgba(255,255,255,.55);text-align:center;margin-top:14px;line-height:1.7;position:relative;z-index:1;animation:fadeUp .5s var(--ease) .3s both}
+.ob-bot{padding:24px 28px 36px;background:var(--ink)}
+.ob-dots{display:flex;gap:6px;justify-content:center;margin-bottom:22px}
+.ob-d{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);transition:all .3s}
+.ob-d.on{width:24px;background:var(--red)}
+.ob-btn{width:100%;padding:17px;border-radius:18px;background:var(--red);color:#fff;font-size:16px;font-weight:700;border:none;cursor:pointer;font-family:var(--fn);transition:filter .2s,transform .15s}
+.ob-btn:active{filter:brightness(.88);transform:scale(.98)}
+.ob-skip{text-align:center;margin-top:14px;font-size:13px;color:rgba(255,255,255,.3);cursor:pointer}
+.hh{flex-shrink:0;padding:54px 22px 28px;background:var(--red);position:relative;overflow:hidden}
+.hh::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% -20%,rgba(255,255,255,.12) 0%,transparent 60%)}
+.hh-k{position:absolute;right:-10px;top:-5px;font-family:var(--fs);font-size:220px;font-weight:900;color:rgba(255,255,255,.055);line-height:1;pointer-events:none}
+.hh-g{font-size:12px;color:rgba(255,255,255,.65);font-weight:500;letter-spacing:1.8px;text-transform:uppercase}
+.hh-t{font-family:var(--fs);font-size:28px;font-weight:900;color:#fff;margin-top:5px;line-height:1.15}
+.hh-s{font-size:13px;color:rgba(255,255,255,.6);margin-top:7px;line-height:1.5}
+.hh-srch{margin-top:18px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .2s}
+.hh-srch:active{background:rgba(255,255,255,.24)}
+.hh-srch svg{width:16px;height:16px;stroke:rgba(255,255,255,.5);fill:none;stroke-width:2;flex-shrink:0}
+.hh-srch span{font-size:13.5px;color:rgba(255,255,255,.55)}
+.qg{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 10px 6px}
+.qc{display:flex;flex-direction:column;align-items:center;gap:7px;padding:13px 4px 10px;border-radius:16px;cursor:pointer;transition:background .15s,transform .12s}
+.qc:active{background:var(--s2);transform:scale(.93)}
+.qb{width:54px;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:24px;transition:transform .15s;box-shadow:var(--sh)}
+.qc:active .qb{transform:scale(.88)}
+.ql{font-size:10px;color:var(--ink2);font-weight:600;text-align:center;line-height:1.3}
+.ql em{display:block;font-style:normal;color:var(--mut);font-size:9px;margin-top:1px}
+.hs2{display:flex;gap:11px;padding:0 20px 16px;overflow-x:auto;scrollbar-width:none}
+.hs2::-webkit-scrollbar{display:none}
+.dc{min-width:165px;height:115px;border-radius:20px;overflow:hidden;flex-shrink:0;cursor:pointer;position:relative;box-shadow:var(--sh2);transition:transform .15s,box-shadow .15s}
+.dc:active{transform:scale(.96);box-shadow:var(--sh)}
+.di{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;justify-content:flex-end}
+.di::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 60%)}
+.dn{font-size:15px;font-weight:700;color:#fff;position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.ds{font-size:10px;color:rgba(255,255,255,.75);margin-top:2px;position:relative;z-index:1}
+.tc{margin:0 18px 8px;background:var(--sur);border-radius:var(--r2);border:1px solid var(--line);overflow:hidden;box-shadow:var(--sh)}
+.th{background:linear-gradient(135deg,var(--red),var(--red3));padding:12px 16px;display:flex;align-items:center;gap:12px}
+.th-i{font-size:26px}.th-t{font-size:13.5px;font-weight:700;color:#fff}.th-s{font-size:10.5px;color:rgba(255,255,255,.65);margin-top:1px}
+.tr{display:flex;align-items:flex-start;gap:11px;padding:10px 16px;border-bottom:1px solid #F5EFEA}
+.tr:last-child{border-bottom:none}
+.ti{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;margin-top:1px}
+.tt{font-size:12.5px;color:var(--ink2);line-height:1.55}.tt strong{color:var(--ink)}
+.bc{background:var(--sur);border-radius:var(--r2);border:1px solid var(--line);overflow:hidden;box-shadow:var(--sh);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.bc:active{transform:scale(.975);box-shadow:none}
+.bi{height:140px;position:relative;overflow:hidden;flex-shrink:0}
+.bi-in{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px}
+.bb2{padding:14px 16px}
+.bn2{font-size:16px;font-weight:700;color:var(--ink)}
+.bl{font-size:11.5px;color:var(--mut);margin-top:3px;display:flex;align-items:center;gap:4px}
+.br2{display:flex;align-items:flex-end;justify-content:space-between;margin-top:10px}
+.bp2{font-size:22px;font-weight:800;color:var(--red);line-height:1}
+.bpe{font-size:10.5px;color:var(--mut);margin-bottom:1px}
+.bst{display:flex;align-items:center;gap:4px}
+.st{font-size:12px;color:#F0A500}.rn{font-size:13px;font-weight:700;color:var(--ink)}.rc{font-size:10.5px;color:var(--mut)}
+.rc2{background:var(--sur);border-radius:var(--r2);border:1px solid var(--line);overflow:hidden;box-shadow:var(--sh);cursor:pointer;transition:transform .15s}
+.rc2:active{transform:scale(.975)}
+.ri{height:128px;position:relative;overflow:hidden}
+.rb{padding:12px 14px}
+.rn2{font-size:15px;font-weight:700;color:var(--ink)}.rcn{font-family:var(--fs);font-size:12.5px;color:var(--mut);margin-top:2px}
+.rm{display:flex;align-items:center;gap:8px;margin-top:8px}.rp{font-size:13px;font-weight:700;color:var(--red)}
+.pc2{background:var(--sur);border-radius:var(--r2);border:1px solid var(--line);overflow:hidden;box-shadow:var(--sh)}
+.ph2{padding:14px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line)}
+.pl{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;flex-shrink:0;font-family:var(--fs)}
+.pn{font-size:15px;font-weight:700;color:var(--ink)}.pd{font-size:11.5px;color:var(--mut);margin-top:2px}
+.cr{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.cc{padding:4px 10px;border-radius:7px;font-size:10.5px;font-weight:600;background:var(--s2);color:var(--mut)}
+.prc{background:var(--sur);border-radius:var(--r2);border:1px solid var(--line);padding:16px 16px 16px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--sh);cursor:pointer;transition:transform .15s}
+.prc:active{transform:scale(.975)}
+.prl{flex:1;min-width:0}
+.pc3{font-size:9.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--red);margin-bottom:7px}
+.pcn{font-family:var(--fs);font-size:23px;font-weight:700;color:var(--ink);line-height:1.1}
+.ppy{font-family:var(--fm);font-size:11.5px;color:var(--mut);margin-top:4px}
+.pen{font-size:13px;color:var(--ink2);margin-top:5px;line-height:1.4}
+.ppl{width:42px;height:42px;border-radius:50%;background:var(--redp);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;border:none;transition:all .15s}
+.ppl:active{background:var(--red);color:#fff;transform:scale(.88)}
+.sn2{background:var(--sur);border-radius:var(--r);border:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--sh)}
+.sl{font-size:14px;font-weight:700;color:var(--ink)}.scn{font-size:11px;color:var(--mut);margin-top:2px}
+.sd{font-family:var(--fm);font-size:24px;font-weight:700;color:var(--red)}
+.sc2{width:38px;height:38px;border-radius:50%;background:var(--grnp);border:none;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:transform .12s}
+.sc2:active{transform:scale(.88)}
+.sp{background:var(--redp);border:1px solid #F0C0BB;border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:13px}
+.spc{font-family:var(--fs);font-size:22px;font-weight:700;color:var(--red3)}
+.spe{font-size:12px;color:var(--ink2);margin-top:3px}.sppy{font-family:var(--fm);font-size:10.5px;color:var(--mut);margin-top:2px}
+.ph-hero{flex-shrink:0;padding:54px 22px 24px;background:linear-gradient(145deg,#1A1008 0%,#2C1E10 100%)}
+.pav{width:72px;height:72px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:var(--fs);font-size:28px;font-weight:700;color:#fff;border:3px solid rgba(255,255,255,.18);margin-bottom:12px}
+.pnm{font-size:21px;font-weight:700;color:#fff}.psb{font-size:12px;color:rgba(255,255,255,.5);margin-top:3px}
+.pst{display:flex;margin-top:20px;border-top:1px solid rgba(255,255,255,.1);padding-top:18px;gap:0}
+.pstat{flex:1;text-align:center}.pstn{font-size:22px;font-weight:800;color:#fff}.pstl{font-size:10.5px;color:rgba(255,255,255,.4);margin-top:2px}
+.pdiv{width:1px;background:rgba(255,255,255,.12)}
+.sg{margin:16px 16px 0}
+.sgl{font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.9px;text-transform:uppercase;margin-bottom:7px;padding:0 2px}
+.sgc{background:var(--sur);border-radius:var(--r2);border:1px solid var(--line);overflow:hidden;box-shadow:var(--sh);margin-bottom:14px}
+.sgr{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #F5EEE8;cursor:pointer;transition:background .15s}
+.sgr:last-child{border-bottom:none}.sgr:active{background:var(--s2)}
+.sgi{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.sgt{flex:1}.sgn{font-size:14px;font-weight:500;color:var(--ink)}.sgs{font-size:11.5px;color:var(--mut);margin-top:1px}
+.sgch{color:#C8B8A8;font-size:17px;font-weight:300}
+.badge{position:absolute;top:4px;right:10px;background:var(--red);color:#fff;width:16px;height:16px;border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--sur)}
+.warn{border-radius:var(--r);padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.wy{background:#FBF5DC;border:1px solid #E8D060}.wb{background:var(--blup);border:1px solid #A5C4E8}
+.wt{font-size:12px;color:var(--ink2);line-height:1.65}.wt strong{color:var(--ink)}
+.det{position:absolute;inset:0;z-index:250;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .42s var(--ease);background:var(--bg)}
+.det.open{transform:translateY(0)}
+.dim{height:240px;flex-shrink:0;position:relative;overflow:hidden}
+.dim-bk{position:absolute;top:52px;left:16px;z-index:10;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dim-bk svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2}
+.dim-fav{position:absolute;top:52px;right:16px;z-index:10;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.dim-fav:active{transform:scale(.85)}
+.db{flex:1;overflow-y:auto;scrollbar-width:none;padding:20px 20px 0}
+.db::-webkit-scrollbar{display:none}
+.dn2{font-family:var(--fs);font-size:26px;font-weight:900;color:var(--ink);line-height:1.15}
+.dcn{font-family:var(--fs);font-size:14px;color:var(--mut);margin-top:3px}
+.dm{display:flex;align-items:center;gap:10px;margin-top:12px}
+.dp{font-size:28px;font-weight:800;color:var(--red)}
+.dpe{font-size:12px;color:var(--mut);align-self:flex-end;margin-bottom:3px}
+.dbg{display:flex;align-items:center;gap:5px;background:var(--goldp);border:1px solid #E8C860;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700;color:#7A5D1A}
+.ds2{margin-top:22px}.ds2 h3{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin-bottom:12px}
+.da{font-size:13.5px;color:var(--ink2);line-height:1.75}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.am{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink2)}
+.ami{width:30px;height:30px;background:var(--s2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.rv{background:var(--s2);border-radius:var(--r);padding:13px;margin-bottom:9px}
+.rvh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rva{width:28px;height:28px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.rvn{font-size:13px;font-weight:600;color:var(--ink)}.rvs{font-size:11px;color:#F0A500}
+.rvt{font-size:12.5px;color:var(--ink2);line-height:1.6}
+.dft{flex-shrink:0;background:rgba(255,255,255,.94);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:14px 20px 28px;display:flex;gap:10px}
+.dft .btn{padding:14px;font-size:14px;flex:1;border-radius:14px}
+.sov{position:absolute;inset:0;z-index:260;background:var(--bg);transform:translateY(-100%);transition:transform .35s var(--ease);display:flex;flex-direction:column}
+.sov.open{transform:translateY(0)}
+.stb{padding:54px 16px 12px;background:var(--sur);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.si{flex:1;background:var(--s2);border:1.5px solid var(--line);border-radius:13px;padding:11px 15px;font-size:14px;font-family:var(--fn);color:var(--ink);outline:none;transition:border-color .2s}
+.si:focus{border-color:var(--red)}
+.sc3{font-size:13.5px;font-weight:600;color:var(--red);background:none;border:none;white-space:nowrap}
+.sb2{flex:1;overflow-y:auto;scrollbar-width:none;padding:14px 16px}
+.sb2::-webkit-scrollbar{display:none}
+.sitem{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.sico{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.snm{font-size:14px;font-weight:600;color:var(--ink)}.ssb{font-size:11.5px;color:var(--mut);margin-top:2px}
+.sempty{text-align:center;padding:40px 20px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="device">
+<div class="screen" id="SCR">
+<div class="pill"></div>
+<div class="toast" id="TOAST"></div>
+
+<!-- ONBOARDING -->
+<div class="ob" id="OB">
+  <div class="ob-art">
+    <div class="ob-bg" id="obc">中</div>
+    <div class="ob-ico" id="obi">🇨🇳</div>
+    <div class="ob-tit" id="obt">Welcome to ChinaGo</div>
+    <div class="ob-bod" id="obb">Your complete travel companion for China — bookings, payments, language & more.</div>
+  </div>
+  <div class="ob-bot">
+    <div class="ob-dots" id="obds"><div class="ob-d on"></div><div class="ob-d"></div><div class="ob-d"></div></div>
+    <button class="ob-btn" id="obbtn" onclick="obNext()">Get Started</button>
+    <div class="ob-skip" onclick="obDone()">Skip intro</div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="view" id="v-home">
+  <div class="sb lt" style="position:absolute;top:0;left:0;right:0;z-index:10">
+    <span class="sb-t">9:41</span>
+    <div class="sb-i">
+      <svg viewBox="0 0 17 12"><rect x="0" y="4" width="3" height="8" rx="1"/><rect x="4.7" y="2" width="3" height="10" rx="1"/><rect x="9.4" y="0" width="3" height="12" rx="1"/><rect x="14.1" y="0" width="2.9" height="12" rx="1" opacity=".3"/></svg>
+      <svg viewBox="0 0 17 12"><path d="M8.5 3C10.7 3 12.7 3.9 14.1 5.4L15.5 3.9C13.7 1.9 11.2.7 8.5.7S3.3 1.9 1.5 3.9L2.9 5.4C4.3 3.9 6.3 3 8.5 3Z"/><path d="M8.5 6.2C10 6.2 11.3 6.8 12.3 7.8L13.7 6.3C12.3 4.9 10.5 4 8.5 4S4.7 4.9 3.3 6.3L4.7 7.8C5.7 6.8 7 6.2 8.5 6.2Z"/><circle cx="8.5" cy="10.5" r="2.2"/></svg>
+      <div class="sb-bat"><div class="sb-bat-f"></div></div>
+    </div>
+  </div>
+  <div class="sc">
+    <div class="hh">
+      <div class="hh-k">中</div>
+      <div style="height:54px"></div>
+      <div class="hh-g">Good Morning · 早上好</div>
+      <div class="hh-t">Your China Journey<br>Starts Here</div>
+      <div class="hh-s">Hotels · Flights · Dining · Rides · Phrases</div>
+      <div class="hh-srch" onclick="openSearch()">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <span>Search hotels, cities, phrases…</span>
+      </div>
+    </div>
+    <div class="qg">
+      <div class="qc" onclick="go('v-booking','hotels')"><div class="qb" style="background:#FDE8D8">🏨</div><div class="ql">Hotels<em>酒店</em></div></div>
+      <div class="qc" onclick="go('v-booking','flights')"><div class="qb" style="background:#DDEEFF">✈️</div><div class="ql">Flights<em>机票</em></div></div>
+      <div class="qc" onclick="go('v-booking','sights')"><div class="qb" style="background:#E8F5E9">🗺️</div><div class="ql">Sights<em>景点</em></div></div>
+      <div class="qc" onclick="go('v-dining')"><div class="qb" style="background:#FFF3E0">🍜</div><div class="ql">Dining<em>美食</em></div></div>
+      <div class="qc" onclick="go('v-booking','taxi')"><div class="qb" style="background:#F3E5F5">🚕</div><div class="ql">Taxi<em>打车</em></div></div>
+      <div class="qc" onclick="go('v-payment')"><div class="qb" style="background:#E8F5E9">💳</div><div class="ql">Pay Setup<em>支付</em></div></div>
+      <div class="qc" onclick="go('v-phrases')"><div class="qb" style="background:#FCE4EC">💬</div><div class="ql">Phrases<em>用语</em></div></div>
+      <div class="qc" onclick="go('v-sos')"><div class="qb" style="background:#FFEBEE">🆘</div><div class="ql">Emergency<em>紧急</em></div></div>
+    </div>
+    <div class="sec"><div class="sec-t">Popular Destinations</div><div class="sec-a">See all →</div></div>
+    <div class="hs2">
+      <div class="dc" style="background:linear-gradient(150deg,#8B1A1A,#C0392B,#E07050)" onclick="openDetail('beijing')"><div class="di"><div class="dn">Beijing 北京</div><div class="ds">Great Wall · Forbidden City</div></div></div>
+      <div class="dc" style="background:linear-gradient(150deg,#1A2A5A,#1A73B5,#5CA8D8)" onclick="openDetail('shanghai')"><div class="di"><div class="dn">Shanghai 上海</div><div class="ds">The Bund · Yu Garden</div></div></div>
+      <div class="dc" style="background:linear-gradient(150deg,#1A5C1A,#228B55,#58C070)" onclick="openDetail('guilin')"><div class="di"><div class="dn">Guilin 桂林</div><div class="ds">Li River · Karst Peaks</div></div></div>
+      <div class="dc" style="background:linear-gradient(150deg,#3A1560,#7B2FBE,#B06ED8)"><div class="di"><div class="dn">Chengdu 成都</div><div class="ds">Pandas · Sichuan Spice</div></div></div>
+      <div class="dc" style="background:linear-gradient(150deg,#5A3A10,#C47B1A,#E8A840)"><div class="di"><div class="dn">Xi'an 西安</div><div class="ds">Terracotta Army</div></div></div>
+    </div>
+    <div class="sec"><div class="sec-t">Before You Arrive</div></div>
+    <div class="tc">
+      <div class="th"><div class="th-i">📋</div><div><div class="th-t">China Entry Checklist</div><div class="th-s">Complete before boarding</div></div></div>
+      <div style="padding:4px 0">
+        <div class="tr"><div class="ti" style="background:#EAF4FF">🔒</div><div class="tt">Install a <strong>VPN</strong> before landing — Google, Instagram &amp; WhatsApp are blocked</div></div>
+        <div class="tr"><div class="ti" style="background:#E8F5E9">💚</div><div class="tt">Download <strong>WeChat</strong> &amp; link your Visa/Mastercard — 5 mins at home</div></div>
+        <div class="tr"><div class="ti" style="background:#EAF4FF">💙</div><div class="tt">Set up <strong>Alipay Tour Pass</strong> with foreign card — top up from ¥100</div></div>
+        <div class="tr"><div class="ti" style="background:#FBF5E0">📡</div><div class="tt">Get a <strong>Chinese SIM or eSIM</strong> at the airport on arrival</div></div>
+        <div class="tr"><div class="ti" style="background:#FDE8D8">💴</div><div class="tt">Exchange <strong>¥500–1,000 cash</strong> for small markets &amp; older shops</div></div>
+        <div class="tr"><div class="ti" style="background:#FFEBEE">🆘</div><div class="tt">Save: <strong>Police 110 · Ambulance 120 · Fire 119</strong></div></div>
+      </div>
+    </div>
+    <div style="margin:8px 18px 20px">
+      <div style="background:linear-gradient(135deg,#1A0E08,#3D1F0A);border-radius:20px;padding:18px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative">
+        <div style="position:absolute;right:-10px;top:-15px;font-size:100px;font-weight:900;color:rgba(255,255,255,.05);font-family:var(--fs);pointer-events:none">旅</div>
+        <div><div style="font-size:11px;color:#C9A84C;font-weight:700;letter-spacing:1.2px;text-transform:uppercase">Premium</div><div style="font-size:16px;font-weight:700;color:#fff;margin-top:4px;line-height:1.2">200+ Phrases<br>+ Offline Maps</div><div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:4px">¥29.99 / year</div></div>
+        <button class="btn bp" style="padding:10px 16px;font-size:12.5px;border-radius:12px;white-space:nowrap;background:#C9A84C;color:#3A2200" onclick="toast('Premium — Coming Soon! 即将推出')">Upgrade →</button>
+      </div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="nb on" onclick="bnav('v-home',this)"><div class="nd"></div><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg><span>Home</span></button>
+    <button class="nb" onclick="bnav('v-booking',this);go('v-booking','hotels')"><div class="nd"></div><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Book</span></button>
+    <button class="nb" onclick="bnav('v-phrases',this);go('v-phrases')"><div class="nd"></div><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Phrases</span></button>
+    <button class="nb" onclick="bnav('v-payment',this);go('v-payment')"><div class="nd"></div><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span>Pay</span></button>
+    <button class="nb" style="position:relative" onclick="bnav('v-profile',this);go('v-profile')"><div class="nd"></div><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Me</span><div class="badge">3</div></button>
+  </div>
+</div>
+
+<!-- BOOKING -->
+<div class="view" id="v-booking">
+  <div class="sb dk" style="flex-shrink:0;background:var(--sur);border-bottom:1px solid var(--line)"><span class="sb-t">9:41</span><div class="sb-i" style="color:var(--ink)"><div class="sb-bat"><div class="sb-bat-f"></div></div></div></div>
+  <div class="ph" style="padding-top:6px">
+    <button class="ph-bk" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div><div class="ph-t" id="bk-t">Hotels · 酒店</div><div class="ph-s" id="bk-s">Find &amp; compare accommodation</div></div>
+  </div>
+  <div class="tab-row" id="bk-tabs">
+    <div class="tp on" onclick="swBk('hotels',this)">🏨 Hotels</div>
+    <div class="tp" onclick="swBk('flights',this)">✈️ Flights</div>
+    <div class="tp" onclick="swBk('sights',this)">🗺 Sights</div>
+    <div class="tp" onclick="swBk('food',this)">🍜 Dining</div>
+    <div class="tp" onclick="swBk('taxi',this)">🚕 Taxi</div>
+  </div>
+  <div class="pbar"><span class="plab">Via:</span><span class="pc pc-b" id="bk-p1">Trip.com</span><span class="pc pc-b" id="bk-p2">Booking.com</span></div>
+  <div class="sc"><div style="padding:14px 16px;display:flex;flex-direction:column;gap:13px" id="bk-list"></div></div>
+</div>
+
+<!-- DINING -->
+<div class="view" id="v-dining">
+  <div class="hero" style="background:linear-gradient(135deg,#C0392B 0%,#E67E22 100%)">
+    <div class="hk">食</div>
+    <div class="hbr">
+      <button class="hb" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div><div class="ht" style="font-size:22px">Dining · 美食</div><div class="hs">Authentic cuisine across China</div></div>
+    </div>
+  </div>
+  <div class="tab-row" id="din-tabs">
+    <div class="tp on" onclick="swDin('all',this)">🍽 All</div>
+    <div class="tp" onclick="swDin('sichuan',this)">🌶 Sichuan 川</div>
+    <div class="tp" onclick="swDin('beijing',this)">🦆 Beijing 京</div>
+    <div class="tp" onclick="swDin('cantonese',this)">🦐 Cantonese 粤</div>
+    <div class="tp" onclick="swDin('shanghai',this)">🥟 Shanghai 沪</div>
+  </div>
+  <div class="sc"><div style="padding:13px 16px;display:flex;flex-direction:column;gap:12px" id="din-list"></div></div>
+</div>
+
+<!-- PAYMENT -->
+<div class="view" id="v-payment">
+  <div class="hero" style="background:linear-gradient(135deg,#1C7C45 0%,#28A455 100%)">
+    <div class="hk">付</div>
+    <div class="hbr">
+      <button class="hb" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div><div class="ht" style="font-size:22px">Payment Setup · 支付设置</div><div class="hs">WeChat Pay &amp; Alipay with foreign cards</div></div>
+    </div>
+  </div>
+  <div class="sc">
+    <div style="padding:16px 16px 8px"><div class="warn wy"><span style="font-size:18px;flex-shrink:0">⚠️</span><div class="wt"><strong>Set up before you land.</strong> China's firewall can block app stores. Complete this at home for a smooth arrival. 建议入境前完成。</div></div></div>
+    <div style="padding:8px 16px 4px">
+      <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:9px">WeChat Pay · 微信支付</div>
+      <div class="pc2">
+        <div class="ph2"><div class="pl" style="background:#07C160">微信</div><div><div class="pn">WeChat Pay</div><div class="pd">China's most accepted · Visa/MC/Amex/JCB</div></div></div>
+        <div class="sr"><div class="sn">1</div><div><div class="sc-cn">从 App Store 下载微信</div><div class="sc-en">Download WeChat from App Store</div></div></div>
+        <div class="sr"><div class="sn">2</div><div><div class="sc-cn">用手机号注册账号（境外号可用）</div><div class="sc-en">Register with your phone number — overseas numbers work</div></div></div>
+        <div class="sr"><div class="sn">3</div><div><div class="sc-cn">进入「我」→「服务」→「钱包」</div><div class="sc-en">Tap Me → Services → Wallet</div></div></div>
+        <div class="sr"><div class="sn">4</div><div><div class="sc-cn">点击「银行卡」→「添加银行卡」</div><div class="sc-en">Tap Bank Cards → Add a New Card</div></div></div>
+        <div class="sr"><div class="sn">5</div><div><div class="sc-cn">输入境外 Visa / Mastercard / Amex</div><div class="sc-en">Enter your overseas card number and details</div></div></div>
+        <div class="sr"><div class="sn">6</div><div><div class="sc-cn">完成人脸识别验证，即可扫码支付！</div><div class="sc-en">Complete face verification — ready to scan &amp; pay!</div></div></div>
+        <div class="cr"><div class="cc">Visa</div><div class="cc">Mastercard</div><div class="cc">Amex</div><div class="cc">JCB</div><div class="cc">Daily: ¥500</div></div>
+        <div style="padding:0 14px 14px"><button class="btn bwc bb" style="border-radius:13px" onclick="toast('Opening App Store — WeChat…')">📲 Download WeChat Now</button></div>
+      </div>
+    </div>
+    <div style="padding:16px 16px 4px">
+      <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:9px">Alipay · 支付宝</div>
+      <div class="pc2">
+        <div class="ph2"><div class="pl" style="background:#1677FF">支付宝</div><div><div class="pn">Alipay International</div><div class="pd">Tour Pass · 35+ currencies · 40+ card types</div></div></div>
+        <div class="sr"><div class="sn">1</div><div><div class="sc-cn">从 App Store 下载「支付宝」</div><div class="sc-en">Download Alipay from App Store</div></div></div>
+        <div class="sr"><div class="sn">2</div><div><div class="sc-cn">选择「国际版」，用境外手机号注册</div><div class="sc-en">Select International version, sign up with overseas number</div></div></div>
+        <div class="sr"><div class="sn">3</div><div><div class="sc-cn">首页点击「Tour Pass」充值</div><div class="sc-en">Tap "Tour Pass" on home screen to top up</div></div></div>
+        <div class="sr"><div class="sn">4</div><div><div class="sc-cn">用境外信用卡充值（最低¥100，最高¥5,000）</div><div class="sc-en">Top up with foreign card — min ¥100, max ¥5,000</div></div></div>
+        <div class="sr"><div class="sn">5</div><div><div class="sc-cn">有效期90天，可随时续充，全国通用</div><div class="sc-en">Valid 90 days, reload anytime, accepted nationwide</div></div></div>
+        <div class="cr"><div class="cc">Visa</div><div class="cc">Mastercard</div><div class="cc">Maestro</div><div class="cc">Amex</div><div class="cc">JCB</div><div class="cc">40+ types</div></div>
+        <div style="padding:0 14px 14px"><button class="btn bali bb" style="border-radius:13px" onclick="toast('Opening App Store — Alipay…')">💙 Download Alipay Now</button></div>
+      </div>
+    </div>
+    <div style="padding:8px 16px 24px;display:flex;flex-direction:column;gap:10px">
+      <div class="warn wb"><span style="font-size:16px;flex-shrink:0">💡</span><div class="wt"><strong>Pro tip:</strong> WeChat Pay has a ¥500/day foreign card limit. For bigger purchases, use Alipay Tour Pass instead. Top up before arrival.</div></div>
+      <div class="warn wb"><span style="font-size:16px;flex-shrink:0">🏧</span><div class="wt">Bank of China and ICBC ATMs have the best foreign card support. Always have some cash as backup.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PHRASES -->
+<div class="view" id="v-phrases">
+  <div class="hero" style="background:linear-gradient(135deg,#1E2A3E 0%,#2C3E56 100%)">
+    <div class="hk">语</div>
+    <div class="hbr">
+      <button class="hb" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div><div class="ht" style="font-size:22px">Phrase Cards · 常用用语</div><div class="hs">Tap 🔊 to hear Mandarin pronunciation</div></div>
+    </div>
+  </div>
+  <div class="tab-row" id="ph-tabs">
+    <div class="tpd on" onclick="swPh('all',this)">All 全部</div>
+    <div class="tpd" onclick="swPh('greet',this)">👋 Greetings</div>
+    <div class="tpd" onclick="swPh('hotel',this)">🏨 Hotel</div>
+    <div class="tpd" onclick="swPh('transport',this)">🚕 Transport</div>
+    <div class="tpd" onclick="swPh('dining',this)">🍜 Dining</div>
+    <div class="tpd" onclick="swPh('payment',this)">💳 Payment</div>
+    <div class="tpd" onclick="swPh('emergency',this)">🆘 Emergency</div>
+  </div>
+  <div class="sc"><div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px" id="ph-list"></div></div>
+</div>
+
+<!-- SOS -->
+<div class="view" id="v-sos">
+  <div class="hero" style="background:linear-gradient(135deg,#C0392B 0%,#96281B 100%)">
+    <div class="hk">救</div>
+    <div class="hbr">
+      <button class="hb" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div><div class="ht" style="font-size:22px">Emergency · 紧急</div><div class="hs">Essential numbers &amp; phrases</div></div>
+    </div>
+  </div>
+  <div class="sc">
+    <div style="padding:14px 16px 4px"><div style="font-size:13px;font-weight:700;color:var(--ink)">Emergency Numbers 紧急电话</div></div>
+    <div style="padding:8px 16px;display:flex;flex-direction:column;gap:9px">
+      <div class="sn2"><div><div class="sl">🚔 Police · 警察</div><div class="scn">报警电话</div></div><div style="display:flex;align-items:center;gap:10px"><div class="sd">110</div><button class="sc2" onclick="toast('Calling 110 Police · 正在拨打警察')">📞</button></div></div>
+      <div class="sn2"><div><div class="sl">🚑 Ambulance · 救护车</div><div class="scn">急救电话</div></div><div style="display:flex;align-items:center;gap:10px"><div class="sd">120</div><button class="sc2" onclick="toast('Calling 120 Ambulance · 正在拨打急救')">📞</button></div></div>
+      <div class="sn2"><div><div class="sl">🔥 Fire · 消防</div><div class="scn">火警电话</div></div><div style="display:flex;align-items:center;gap:10px"><div class="sd">119</div><button class="sc2" onclick="toast('Calling 119 Fire · 正在拨打消防')">📞</button></div></div>
+      <div class="sn2"><div><div class="sl">🗺 Tourist Hotline</div><div class="scn">旅游投诉热线</div></div><div style="display:flex;align-items:center;gap:10px"><div class="sd">12301</div><button class="sc2" onclick="toast('Calling Tourist Hotline…')">📞</button></div></div>
+    </div>
+    <div style="padding:4px 16px 4px"><div style="font-size:13px;font-weight:700;color:var(--ink)">Embassy Contacts 大使馆</div></div>
+    <div style="padding:0 16px 12px;display:flex;flex-direction:column;gap:8px">
+      <div class="sn2" style="padding:11px 14px"><div><div class="sl" style="font-size:13px">🇺🇸 US Embassy Beijing</div></div><div style="display:flex;align-items:center;gap:8px"><div style="font-family:var(--fm);font-size:11.5px;color:var(--blu)">+86-10-8531-4000</div><button class="sc2" onclick="toast('Calling US Embassy…')">📞</button></div></div>
+      <div class="sn2" style="padding:11px 14px"><div><div class="sl" style="font-size:13px">🇬🇧 UK Embassy Beijing</div></div><div style="display:flex;align-items:center;gap:8px"><div style="font-family:var(--fm);font-size:11.5px;color:var(--blu)">+86-10-5192-4000</div><button class="sc2" onclick="toast('Calling UK Embassy…')">📞</button></div></div>
+      <div class="sn2" style="padding:11px 14px"><div><div class="sl" style="font-size:13px">🇦🇺 AUS Embassy Beijing</div></div><div style="display:flex;align-items:center;gap:8px"><div style="font-family:var(--fm);font-size:11.5px;color:var(--blu)">+86-10-5140-4111</div><button class="sc2" onclick="toast('Calling AUS Embassy…')">📞</button></div></div>
+      <div class="sn2" style="padding:11px 14px"><div><div class="sl" style="font-size:13px">🇩🇪 German Embassy Beijing</div></div><div style="display:flex;align-items:center;gap:8px"><div style="font-family:var(--fm);font-size:11.5px;color:var(--blu)">+86-10-8532-9000</div><button class="sc2" onclick="toast('Calling German Embassy…')">📞</button></div></div>
+    </div>
+    <div style="padding:4px 16px 10px"><div style="font-size:13px;font-weight:700;color:var(--ink)">Emergency Phrases 紧急用语</div></div>
+    <div style="padding:0 16px 24px;display:flex;flex-direction:column;gap:9px">
+      <div class="sp"><button class="ppl" onclick="speak('请叫救护车')">🔊</button><div><div class="spc">请叫救护车！</div><div class="sppy">Qǐng jiào jiùhùchē!</div><div class="spe">Please call an ambulance!</div></div></div>
+      <div class="sp"><button class="ppl" onclick="speak('请叫警察')">🔊</button><div><div class="spc">请叫警察！</div><div class="sppy">Qǐng jiào jǐngchá!</div><div class="spe">Please call the police!</div></div></div>
+      <div class="sp"><button class="ppl" onclick="speak('我迷路了')">🔊</button><div><div class="spc">我迷路了</div><div class="sppy">Wǒ mílù le</div><div class="spe">I am lost</div></div></div>
+      <div class="sp"><button class="ppl" onclick="speak('我需要帮助')">🔊</button><div><div class="spc">我需要帮助</div><div class="sppy">Wǒ xūyào bāngzhù</div><div class="spe">I need help</div></div></div>
+      <div class="sp"><button class="ppl" onclick="speak('有人会说英语吗')">🔊</button><div><div class="spc">有人会说英语吗？</div><div class="sppy">Yǒu rén huì shuō Yīngyǔ ma?</div><div class="spe">Does anyone speak English?</div></div></div>
+    </div>
+  </div>
+</div>
+<!-- PROFILE -->
+<div class="view" id="v-profile">
+  <div class="ph-hero">
+    <div style="height:54px"></div>
+    <div class="pav">A</div>
+    <div class="pnm">Alex Chen</div>
+    <div class="psb">✈️ Beijing Trip · Jun 1–10, 2026</div>
+    <div class="pst">
+      <div class="pstat"><div class="pstn">3</div><div class="pstl">Bookings</div></div>
+      <div class="pdiv"></div>
+      <div class="pstat"><div class="pstn">47</div><div class="pstl">Phrases Saved</div></div>
+      <div class="pdiv"></div>
+      <div class="pstat"><div class="pstn">2</div><div class="pstl">Trips Done</div></div>
+    </div>
+  </div>
+  <div class="sc">
+    <div class="sg">
+      <div class="sgl">My Trip</div>
+      <div class="sgc">
+        <div class="sgr" onclick="toast('Opening bookings…')"><div class="sgi" style="background:#FDE8D8">🏨</div><div class="sgt"><div class="sgn">Upcoming Bookings</div><div class="sgs">Grand Hyatt Beijing · Jun 1–5</div></div><div class="sgch">›</div></div>
+        <div class="sgr" onclick="toast('Opening flight details…')"><div class="sgi" style="background:#EAF4FF">✈️</div><div class="sgt"><div class="sgn">Flight Details</div><div class="sgs">LHR → PEK · British Airways · Jun 1</div></div><div class="sgch">›</div></div>
+        <div class="sgr" onclick="go('v-phrases')"><div class="sgi" style="background:#FCE4EC">💬</div><div class="sgt"><div class="sgn">Saved Phrases</div><div class="sgs">47 phrases · 7 categories</div></div><div class="sgch">›</div></div>
+        <div class="sgr" onclick="go('v-sos')"><div class="sgi" style="background:#FFEBEE">🆘</div><div class="sgt"><div class="sgn">Emergency Card</div><div class="sgs">110 · 120 · 119 · Embassy numbers</div></div><div class="sgch">›</div></div>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sgl">Payment Status</div>
+      <div class="sgc">
+        <div class="sgr" onclick="go('v-payment')"><div class="sgi" style="background:#E8F5E9">✅</div><div class="sgt"><div class="sgn">WeChat Pay</div><div class="sgs">Linked · Visa •••• 4242</div></div><div class="sgch">›</div></div>
+        <div class="sgr" onclick="go('v-payment')"><div class="sgi" style="background:#EAF4FF">💙</div><div class="sgt"><div class="sgn">Alipay Tour Pass</div><div class="sgs">Balance: ¥320 · Expires Aug 20</div></div><div class="sgch">›</div></div>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sgl">Settings</div>
+      <div class="sgc">
+        <div class="sgr" onclick="toast('Language settings…')"><div class="sgi" style="background:#FBF5E0">🌏</div><div class="sgt"><div class="sgn">Language</div><div class="sgs">English · Mandarin phrases</div></div><div class="sgch">›</div></div>
+        <div class="sgr" onclick="toast('Notification settings…')"><div class="sgi" style="background:#F3E5F5">🔔</div><div class="sgt"><div class="sgn">Notifications</div><div class="sgs">Booking alerts · Price drops: On</div></div><div class="sgch">›</div></div>
+        <div class="sgr" onclick="toast('Location: When in use')"><div class="sgi" style="background:#FDE8D8">📍</div><div class="sgt"><div class="sgn">Location Services</div><div class="sgs">When in use · Enabled</div></div><div class="sgch">›</div></div>
+        <div class="sgr" onclick="toast('Privacy settings…')"><div class="sgi" style="background:#E8F5E9">🔒</div><div class="sgt"><div class="sgn">Privacy &amp; Data</div><div class="sgs">GDPR compliant · Data export</div></div><div class="sgch">›</div></div>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sgl">About</div>
+      <div class="sgc">
+        <div class="sgr" onclick="toast('ChinaGo v1.0 · Made with ❤️ for travelers')"><div class="sgi" style="background:#F2EDE7">ℹ️</div><div class="sgt"><div class="sgn">App Version</div><div class="sgs">ChinaGo v1.0.0 · May 2026</div></div><div class="sgch">›</div></div>
+        <div class="sgr" onclick="toast('Rate us on App Store ⭐⭐⭐⭐⭐')"><div class="sgi" style="background:#FBF5E0">⭐</div><div class="sgt"><div class="sgn">Rate ChinaGo</div><div class="sgs">Love the app? Leave a review!</div></div><div class="sgch">›</div></div>
+      </div>
+    </div>
+    <div style="padding:4px 16px 28px"><button class="btn bs bb" style="border-radius:14px;font-size:14px" onclick="toast('Signing out…')">Sign Out</button></div>
+  </div>
+  <div class="bnav">
+    <button class="nb" onclick="bnav('v-home',this);go('v-home')"><div class="nd"></div><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg><span>Home</span></button>
+    <button class="nb" onclick="bnav('v-booking',this);go('v-booking','hotels')"><div class="nd"></div><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Book</span></button>
+    <button class="nb" onclick="bnav('v-phrases',this);go('v-phrases')"><div class="nd"></div><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Phrases</span></button>
+    <button class="nb" onclick="bnav('v-payment',this);go('v-payment')"><div class="nd"></div><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span>Pay</span></button>
+    <button class="nb on" style="position:relative"><div class="nd"></div><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Me</span></button>
+  </div>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="det" id="DET">
+  <div class="dim" id="det-img">
+    <button class="dim-bk" onclick="closeDet()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="dim-fav" id="det-fav" onclick="togFav(this)">🤍</button>
+  </div>
+  <div class="db sc" id="det-body"></div>
+  <div class="dft" id="det-footer"></div>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div class="sov" id="SOV">
+  <div class="stb">
+    <input class="si" id="si" placeholder="Search hotels, cities, phrases…" oninput="doSearch(this.value)">
+    <button class="sc3" onclick="closeSearch()">Cancel</button>
+  </div>
+  <div class="sb2" id="srch-res"><div class="sempty">Start typing to explore China…<br><span style="font-family:var(--fs);font-size:18px;color:rgba(140,120,100,.4)">开始搜索</span></div></div>
+</div>
+
+</div></div></div>
+<script>
+const BK={
+  hotels:{title:'Hotels · 酒店',sub:'Best rates via Trip.com & Booking.com',p1:{t:'Trip.com',c:'pc-b'},p2:{t:'Booking.com',c:'pc-b'},
+    items:[
+      {name:'Grand Hyatt Beijing',loc:'Wangfujing, Beijing 北京',price:'¥892',per:'/night',stars:5,rating:'4.8',count:'2,341',tags:[{t:'Free WiFi',c:'b'},{t:'Pool',c:''},{t:'English Staff',c:'g'},{t:'Foreigner-Friendly',c:'g'}],grad:'linear-gradient(150deg,#8B1A1A,#C0392B,#E07050)',via:'Trip.com',key:'beijing'},
+      {name:'The Opposite House',loc:'Sanlitun, Beijing 北京',price:'¥1,250',per:'/night',stars:5,rating:'4.9',count:'1,876',tags:[{t:'Design Hotel',c:'b'},{t:'Gym',c:''},{t:'Concierge',c:'g'}],grad:'linear-gradient(150deg,#1A2240,#2C3E70,#4A6090)',via:'Booking.com',key:'beijing'},
+      {name:'FOUND Hotel Shanghai',loc:"Jing'an, Shanghai 上海",price:'¥680',per:'/night',stars:4,rating:'4.7',count:'3,102',tags:[{t:'Boutique',c:'b'},{t:'City View',c:''},{t:'Coffee Bar',c:'g'}],grad:'linear-gradient(150deg,#0D2A4A,#1A5C9E,#3A88CC)',via:'Trip.com',key:'shanghai'},
+      {name:'Raffles Hainan',loc:'Sanya, Hainan 三亚',price:'¥2,100',per:'/night',stars:5,rating:'4.9',count:'987',tags:[{t:'Beachfront',c:'b'},{t:'Spa',c:'g'},{t:'Pool',c:''}],grad:'linear-gradient(150deg,#0A3A20,#1A7A3F,#40B060)',via:'Booking.com'},
+    ]},
+  flights:{title:'Flights · 机票',sub:'Compare on Skyscanner & Trip.com',p1:{t:'Skyscanner',c:'pc-g'},p2:{t:'Trip.com',c:'pc-r'},
+    items:[
+      {name:'LHR → PEK',loc:'British Airways · Non-stop · 10h 30m',price:'£489',per:' one-way',stars:4,rating:'4.2',count:'Business avail.',tags:[{t:'Non-stop',c:'g'},{t:'Best Value',c:'b'},{t:'Meal Included',c:''}],grad:'linear-gradient(150deg,#14145A,#1A237E,#3949AB)',via:'Skyscanner'},
+      {name:'JFK → PVG',loc:'China Eastern · Via HKG · 15h 55m',price:'$710',per:' one-way',stars:4,rating:'4.0',count:'1 stop HKG',tags:[{t:'1 Stop',c:''},{t:'Meal',c:''},{t:'Baggage Included',c:'g'}],grad:'linear-gradient(150deg,#5A0A0A,#C0392B,#E74C3C)',via:'Trip.com'},
+      {name:'SYD → CAN',loc:'Air China · Non-stop · 9h 20m',price:'A$820',per:' one-way',stars:5,rating:'4.5',count:'Non-stop',tags:[{t:'Non-stop',c:'g'},{t:'Business Avail.',c:'b'}],grad:'linear-gradient(150deg,#0A2A0A,#1C6A40,#28A860)',via:'Skyscanner'},
+    ]},
+  sights:{title:'Attractions · 景点',sub:'Book via TripAdvisor & Trip.com',p1:{t:'TripAdvisor',c:'pc-g'},p2:{t:'Trip.com',c:'pc-r'},
+    items:[
+      {name:'The Great Wall · 长城',loc:'Mutianyu Section, Beijing',price:'¥65',per:' entry',stars:5,rating:'4.9',count:'UNESCO Heritage',tags:[{t:'Cable Car',c:'b'},{t:'English Guide',c:'g'},{t:'Book Ahead',c:'r'}],grad:'linear-gradient(150deg,#3A2C10,#8A6A1A,#C9A84C)',via:'TripAdvisor',key:'beijing'},
+      {name:'Forbidden City · 故宫',loc:'Tiananmen, Beijing',price:'¥60',per:' entry',stars:5,rating:'4.8',count:'14M visitors/yr',tags:[{t:'Audio Guide',c:'b'},{t:'Must Book',c:'r'},{t:'Palace Museum',c:''}],grad:'linear-gradient(150deg,#7B1A1A,#B02020,#D84040)',via:'Trip.com',key:'beijing'},
+      {name:'West Lake · 西湖',loc:'Hangzhou',price:'Free',per:'',stars:5,rating:'4.9',count:'UNESCO Landscape',tags:[{t:'Boat Ride',c:'b'},{t:'UNESCO',c:'g'},{t:'Sunset Views',c:'gold'}],grad:'linear-gradient(150deg,#0A2A3A,#1A5A7A,#2A90B0)',via:'TripAdvisor',key:'guilin'},
+      {name:"Terracotta Army · 兵马俑",loc:"Xi'an, Shaanxi",price:'¥120',per:' entry',stars:5,rating:'4.8',count:'UNESCO Heritage',tags:[{t:'UNESCO',c:'g'},{t:'Guided Tours',c:'b'},{t:'3+ Hours',c:''}],grad:'linear-gradient(150deg,#3A2810,#7A5020,#B07830)',via:'Trip.com'},
+    ]},
+  food:{title:'Dining · 餐饮',sub:'Via TripAdvisor & Dianping 大众点评',p1:{t:'TripAdvisor',c:'pc-g'},p2:{t:'Dianping 大众',c:'pc-r'},
+    items:[
+      {name:'Da Dong Roast Duck',loc:'Dongcheng, Beijing · 北京烤鸭',price:'¥280',per:'/person',stars:5,rating:'4.8',count:'3,241',tags:[{t:'English Menu',c:'g'},{t:'Peking Duck',c:'r'},{t:'Reservation Req.',c:''}],grad:'linear-gradient(150deg,#7B1A1A,#C0392B,#E07820)',via:'TripAdvisor',key:'dadong'},
+      {name:'Din Tai Fung · 鼎泰丰',loc:'Multiple cities across China',price:'¥120',per:'/person',stars:5,rating:'4.7',count:'Michelin ⭐',tags:[{t:'Xiaolongbao',c:'b'},{t:'English Menu',c:'g'},{t:'Reliable',c:''}],grad:'linear-gradient(150deg,#4A2010,#B05020,#D87040)',via:'Dianping',key:'shanghai'},
+      {name:"Yang's Pan-fried Buns",loc:'Nanjing Rd, Shanghai · 小杨生煎',price:'¥35',per:'/person',stars:4,rating:'4.6',count:'5,102',tags:[{t:'Pan-fried Buns',c:'b'},{t:'Queue Expected',c:''},{t:'Cash Only',c:'r'}],grad:'linear-gradient(150deg,#0D2040,#2A80C8)',via:'TripAdvisor'},
+    ]},
+  taxi:{title:'Ride-Hailing · 打车',sub:'DiDi & Caocao — English interface',p1:{t:'DiDi 滴滴',c:'pc-b'},p2:{t:'Caocao 曹操',c:'pc-g'},
+    items:[
+      {name:'DiDi · 滴滴出行',loc:'Available in 400+ Chinese cities',price:'Fare Varies',per:'',stars:4,rating:'4.5',count:'Intl cards OK',tags:[{t:'English App',c:'g'},{t:'Nationwide',c:'b'},{t:'Fixed Fare',c:''},{t:'Intl Cards',c:'g'}],grad:'linear-gradient(150deg,#0A1060,#1A3C9E,#3A6ECC)',via:'DiDi'},
+      {name:'Caocao · 曹操出行',loc:'30+ major cities · Eco fleet',price:'Fare Varies',per:'',stars:4,rating:'4.4',count:'New Energy Cars',tags:[{t:'Eco-Friendly',c:'g'},{t:'NEV Fleet',c:'g'},{t:'Major Cities',c:'b'}],grad:'linear-gradient(150deg,#0A3A18,#1A7A38,#38B060)',via:'Caocao'},
+    ]}
+};
+
+const DIN_DATA=[
+  {name:'Da Dong Roast Duck',cn:'大董烤鸭店',loc:'Dongcheng, Beijing',cuisine:'beijing',price:'¥280',stars:5,rating:'4.8',count:'3,241',tags:[{t:'English Menu',c:'g'},{t:'Peking Duck',c:'r'},{t:'Book Ahead',c:''}],grad:'linear-gradient(150deg,#7B1A1A,#C0392B)',key:'dadong'},
+  {name:'Chen Mapo Tofu',cn:'陈麻婆豆腐',loc:'Chengdu, Sichuan',cuisine:'sichuan',price:'¥60',stars:5,rating:'4.6',count:'2,106',tags:[{t:'Since 1862',c:'gold'},{t:'Very Spicy 🌶️🌶️🌶️',c:'r'},{t:'Famous',c:'b'}],grad:'linear-gradient(150deg,#1A4A1A,#2A8A40)'},
+  {name:'Din Tai Fung',cn:'鼎泰丰',loc:'Shanghai & Beijing',cuisine:'shanghai',price:'¥120',stars:5,rating:'4.7',count:'12,403',tags:[{t:'Michelin ⭐',c:'gold'},{t:'Xiaolongbao',c:'b'},{t:'English Menu',c:'g'}],grad:'linear-gradient(150deg,#4A2010,#B05020)',key:'shanghai'},
+  {name:"Yang's Pan-fried Buns",cn:'小杨生煎',loc:'Shanghai',cuisine:'shanghai',price:'¥35',stars:4,rating:'4.6',count:'5,102',tags:[{t:'Local Fave',c:'b'},{t:'Queue Expected',c:''},{t:'Cash Only',c:'r'}],grad:'linear-gradient(150deg,#0D2040,#2A80C8)'},
+  {name:'Biáng Biáng Noodles',cn:'Biáng Biáng面',loc:"Xi'an Muslim Quarter",cuisine:'all',price:'¥40',stars:4,rating:'4.5',count:'3,340',tags:[{t:'Hand-pulled',c:'b'},{t:'Authentic',c:'g'},{t:'Muslim Quarter',c:''}],grad:'linear-gradient(150deg,#4A2808,#C07820)'},
+  {name:'Li Qun Roast Duck',cn:'利群烤鸭',loc:'Qianmen, Beijing',cuisine:'beijing',price:'¥220',stars:4,rating:'4.5',count:'4,200',tags:[{t:'Since 1993',c:'gold'},{t:'Hutong',c:'b'},{t:'Book Ahead',c:'r'}],grad:'linear-gradient(150deg,#6A1010,#B83030)'},
+  {name:'Dian Dian Fresh',cn:'点点奶茶',loc:'Nationwide chains',cuisine:'cantonese',price:'¥18',stars:4,rating:'4.4',count:'10k+',tags:[{t:'Bubble Tea',c:'b'},{t:'Cantonese Style',c:'g'},{t:'Queue Fast',c:''}],grad:'linear-gradient(150deg,#3A1060,#8B35CC)'},
+  {name:'Haidilao Hot Pot',cn:'海底捞火锅',loc:'All major cities',cuisine:'sichuan',price:'¥180',stars:5,rating:'4.8',count:'50k+',tags:[{t:'Hot Pot 🔥',c:'r'},{t:'24h Service',c:'g'},{t:'Free Snacks',c:'b'}],grad:'linear-gradient(150deg,#5A0A0A,#B01010)'},
+];
+
+const PHRASES=[
+  {cat:'greet',cn:'你好！',py:'Nǐ hǎo!',en:'Hello!',ico:'👋'},
+  {cat:'greet',cn:'谢谢！',py:'Xièxie!',en:'Thank you!',ico:'🙏'},
+  {cat:'greet',cn:'不客气',py:'Bùkèqi',en:"You're welcome",ico:'😊'},
+  {cat:'greet',cn:'对不起',py:'Duìbuqǐ',en:'Sorry / Excuse me',ico:'😅'},
+  {cat:'greet',cn:'再见',py:'Zàijiàn',en:'Goodbye',ico:'👋'},
+  {cat:'greet',cn:'请问…',py:'Qǐngwèn…',en:'May I ask / Excuse me',ico:'❓'},
+  {cat:'hotel',cn:'我有预订',py:'Wǒ yǒu yùdìng',en:'I have a reservation',ico:'🏨'},
+  {cat:'hotel',cn:'请给我房卡',py:'Qǐng gěi wǒ fángkǎ',en:'Please give me the room key',ico:'🔑'},
+  {cat:'hotel',cn:'退房',py:'Tuìfáng',en:'Check out',ico:'🧳'},
+  {cat:'hotel',cn:'WiFi密码是什么？',py:'WiFi mìmǎ shì shénme?',en:'What is the WiFi password?',ico:'📶'},
+  {cat:'hotel',cn:'可以帮我叫出租车吗？',py:'Kěyǐ bāng wǒ jiào chūzū chē ma?',en:'Can you call me a taxi?',ico:'🚕'},
+  {cat:'transport',cn:'请带我去这里',py:'Qǐng dài wǒ qù zhèlǐ',en:'Please take me here (show map)',ico:'🗺️'},
+  {cat:'transport',cn:'请停车',py:'Qǐng tíng chē',en:'Please stop the car',ico:'🛑'},
+  {cat:'transport',cn:'地铁站在哪里？',py:'Dìtiě zhàn zài nǎlǐ?',en:'Where is the subway station?',ico:'🚇'},
+  {cat:'transport',cn:'能慢点开吗？',py:'Néng màn diǎn kāi ma?',en:'Can you drive slower please?',ico:'🚗'},
+  {cat:'transport',cn:'去机场多少钱？',py:'Qù jīchǎng duōshao qián?',en:'How much to the airport?',ico:'✈️'},
+  {cat:'dining',cn:'这个多少钱？',py:'Zhège duōshao qián?',en:'How much is this?',ico:'💰'},
+  {cat:'dining',cn:'不要辣的',py:'Bùyào là de',en:'Not spicy please',ico:'🌶️'},
+  {cat:'dining',cn:'买单',py:'Mǎidān',en:'The bill please',ico:'🧾'},
+  {cat:'dining',cn:'好吃！',py:'Hǎo chī!',en:'Delicious!',ico:'😋'},
+  {cat:'dining',cn:'有英文菜单吗？',py:'Yǒu yīngwén càidān ma?',en:'Do you have an English menu?',ico:'📋'},
+  {cat:'dining',cn:'我对坚果过敏',py:'Wǒ duì jiānguǒ guòmǐn',en:'I am allergic to nuts',ico:'⚠️'},
+  {cat:'dining',cn:'素食的有什么？',py:'Sùshí de yǒu shénme?',en:'What vegetarian dishes do you have?',ico:'🥦'},
+  {cat:'payment',cn:'可以用微信支付吗？',py:'Kěyǐ yòng Wēixìn Zhīfù ma?',en:'Can I pay with WeChat Pay?',ico:'💚'},
+  {cat:'payment',cn:'可以用支付宝吗？',py:'Kěyǐ yòng Zhīfùbǎo ma?',en:'Can I pay with Alipay?',ico:'💙'},
+  {cat:'payment',cn:'可以刷卡吗？',py:'Kěyǐ shuākǎ ma?',en:'Can I pay by card?',ico:'💳'},
+  {cat:'payment',cn:'扫我这里',py:'Sǎo wǒ zhèlǐ',en:'Please scan my QR code',ico:'📱'},
+  {cat:'payment',cn:'能开发票吗？',py:'Néng kāi fāpiào ma?',en:'Can I have a receipt?',ico:'🧾'},
+  {cat:'emergency',cn:'请叫救护车！',py:'Qǐng jiào jiùhùchē!',en:'Please call an ambulance!',ico:'🚑'},
+  {cat:'emergency',cn:'请叫警察！',py:'Qǐng jiào jǐngchá!',en:'Please call the police!',ico:'🚔'},
+  {cat:'emergency',cn:'我迷路了',py:'Wǒ mílù le',en:'I am lost',ico:'😰'},
+  {cat:'emergency',cn:'我需要帮助',py:'Wǒ xūyào bāngzhù',en:'I need help',ico:'🆘'},
+  {cat:'emergency',cn:'有人会说英语吗？',py:'Yǒu rén huì shuō Yīngyǔ ma?',en:'Does anyone speak English?',ico:'🗣️'},
+  {cat:'emergency',cn:'我丢了护照',py:'Wǒ diū le hùzhào',en:'I lost my passport',ico:'📔'},
+];
+
+const DETAILS={
+  beijing:{name:'Grand Hyatt Beijing',cn:'北京君悦酒店',price:'¥892',per:'/night',grad:'linear-gradient(160deg,#8B1A1A 0%,#C0392B 50%,#E07050 100%)',rating:'4.8',stars:'★★★★★',reviews:'2,341 reviews',about:"One of Beijing's most prestigious luxury hotels, perfectly positioned on Wangfujing Street — minutes from the Forbidden City, Tiananmen Square, and the National Museum. Every member of staff speaks English.",amenities:['🛜 Free High-Speed WiFi','🏊 Indoor Pool','🏋 24h Fitness Center','🍳 Breakfast Included','🚌 Airport Shuttle','🎰 Concierge','👔 English Staff','🅿️ Valet Parking'],revs:[{n:'Sarah M.',f:'🇬🇧',s:'★★★★★',t:"Incredible hotel. Staff helped us navigate everything in English. Walked to the Forbidden City — perfect location!"},{n:'Tom K.',f:'🇺🇸',s:'★★★★★',t:'Best hotel in Beijing for foreign visitors. They arranged our Great Wall trip and sorted all the tickets. Outstanding service.'}],v1:'Book via Trip.com',v2:'View on Booking.com'},
+  shanghai:{name:'Din Tai Fung Shanghai',cn:'鼎泰丰 · 上海',price:'¥120',per:'/person',grad:'linear-gradient(160deg,#4A2010 0%,#B05020 50%,#D87040 100%)',rating:'4.7',stars:'★★★★★',reviews:'12,403 reviews',about:"World-famous Taiwanese dumpling chain with Michelin-recommended branches across Shanghai. Their signature xiaolongbao (soup dumplings) are handcrafted to exact specs — 18 folds each. Full English menu available.",amenities:['📋 Full English Menu','🥟 Xiaolongbao','🍷 Full Bar','💳 All Cards','⏱ ~30min Queue','🏆 Michelin Recommended'],revs:[{n:'James L.',f:'🇦🇺',s:'★★★★★',t:'The xiaolongbao are absolutely life-changing. English menu made it stress-free. Queue was 30 mins but worth every second!'},{n:'Maria G.',f:'🇩🇪',s:'★★★★',t:'Reliable and delicious. Perfect first meal in China — stress free with the English menu.'}],v1:'Reserve via TripAdvisor',v2:'View on Dianping'},
+  guilin:{name:'Li River Cruise · 漓江游船',cn:'桂林漓江精华游',price:'¥210',per:'/person',grad:'linear-gradient(160deg,#1A5C1A 0%,#228B55 50%,#58C070 100%)',rating:'4.9',stars:'★★★★★',reviews:'18,500 reviews',about:'The legendary 4-hour scenic cruise from Guilin to Yangshuo through China\'s most dramatic karst landscape. This scenery appears on the Chinese ¥20 note. One of the world\'s most iconic river journeys.',amenities:['⛵ 4-Hour Cruise','🏔 Karst Peaks','🍽 Lunch Included','📸 Photo Spots','🌿 UNESCO Area','🎵 Cultural Show','🇬🇧 English Commentary','🏨 Hotel Transfer'],revs:[{n:'Yuki T.',f:'🇯🇵',s:'★★★★★',t:'Absolutely magical. Nothing prepares you for the scale of the karst peaks. Most beautiful thing I have seen in China.'},{n:'Ahmed R.',f:'🇸🇦',s:'★★★★★',t:'Worth every yuan. The mist over the mountains in the early morning was unreal. Book the early cruise.'}],v1:'Book via Trip.com',v2:'View on TripAdvisor'},
+  dadong:{name:'Da Dong Roast Duck',cn:'大董烤鸭店 · 东城',price:'¥280',per:'/person',grad:'linear-gradient(160deg,#7B1A1A 0%,#C0392B 50%,#E07820 100%)',rating:'4.8',stars:'★★★★★',reviews:'3,241 reviews',about:"The definitive Peking Duck experience in Beijing. Da Dong's patented 'super lean' roasting creates the crispiest skin with the least fat. Reservation essential — books up 2 weeks ahead. Full English menu.",amenities:['📋 English Menu','🦆 Peking Duck Specialist','🍷 Wine List','🎉 Private Rooms','💳 All Payments','📅 Reservation Required','🏆 Black Pearl Award','🎨 Modern Art Interior'],revs:[{n:'Lisa W.',f:'🇺🇸',s:'★★★★★',t:'Best meal of my life. The duck skin shatters like glass. English-speaking staff made it completely relaxed and enjoyable.'},{n:'Pierre D.',f:'🇫🇷',s:'★★★★★',t:'Coming from France where we know food — this is world class. The presentation is theatrical and beautiful.'}],v1:'Reserve via TripAdvisor',v2:'View on Dianping'}
+};
+
+const SIDX=[
+  {n:'Grand Hyatt Beijing',s:'Hotel · ¥892/night · Wangfujing',ico:'🏨',bg:'#FDE8D8',fn:()=>openDet('beijing')},
+  {n:'Forbidden City · 故宫',s:'Attraction · ¥60 · Tiananmen',ico:'🏯',bg:'#FDE8D8',fn:()=>go('v-booking','sights')},
+  {n:'Great Wall · 长城',s:'Attraction · ¥65 · Mutianyu',ico:'🗺️',bg:'#E8F5E9',fn:()=>go('v-booking','sights')},
+  {n:'Da Dong Roast Duck',s:'Restaurant · ¥280/person · Beijing',ico:'🍜',bg:'#FFF3E0',fn:()=>openDet('dadong')},
+  {n:'WeChat Pay Setup',s:'Payment guide · Link foreign card',ico:'💚',bg:'#E8F5E9',fn:()=>go('v-payment')},
+  {n:'Alipay Tour Pass',s:'Payment · Top up from ¥100',ico:'💙',bg:'#EAF4FF',fn:()=>go('v-payment')},
+  {n:'DiDi Taxi China',s:'Ride-hailing · English app · 400+ cities',ico:'🚕',bg:'#F3E5F5',fn:()=>go('v-booking','taxi')},
+  {n:'Shanghai Hotels',s:'Hotels from ¥680/night',ico:'🏨',bg:'#FDE8D8',fn:()=>go('v-booking','hotels')},
+  {n:'Li River Guilin',s:'Scenic cruise · ¥210/person',ico:'🚢',bg:'#E8F5E9',fn:()=>openDet('guilin')},
+  {n:'Beijing Flights',s:'From ¥489 · Skyscanner',ico:'✈️',bg:'#DDEEFF',fn:()=>go('v-booking','flights')},
+  {n:'你好 · Hello',s:'Phrase · Greetings · Nǐ hǎo',ico:'💬',bg:'#FCE4EC',fn:()=>go('v-phrases')},
+  {n:'Emergency Numbers',s:'110 · 120 · 119 · Embassy',ico:'🆘',bg:'#FFEBEE',fn:()=>go('v-sos')},
+  {n:'Din Tai Fung Shanghai',s:'Michelin restaurant · Xiaolongbao',ico:'🥟',bg:'#FFF3E0',fn:()=>openDet('shanghai')},
+  {n:'Haidilao Hot Pot',s:'Famous hotpot · All major cities',ico:'🍲',bg:'#FFF3E0',fn:()=>go('v-dining')},
+  {n:'Chengdu Pandas',s:'Giant Panda Base · ¥90 entry',ico:'🐼',bg:'#E8F5E9',fn:()=>go('v-booking','sights')},
+];
+
+// ONBOARDING
+const OBS=[
+  {c:'中',i:'🇨🇳',t:'Welcome to ChinaGo',b:'Your complete travel companion for China — bookings, payments, language & more.',btn:'Get Started'},
+  {c:'订',i:'🏨✈️🗺️',t:'Book Everything in One Place',b:'Hotels via Trip.com & Booking.com. Flights via Skyscanner. Attractions via TripAdvisor.',btn:'Next →'},
+  {c:'付',i:'💳',t:'Pay Like a Local',b:'Step-by-step guides to link WeChat Pay & Alipay with your foreign Visa or Mastercard.',btn:'Start Exploring 出发！'},
+];
+let obS=0;
+function obNext(){
+  obS++;
+  if(obS>=OBS.length){obDone();return;}
+  const s=OBS[obS];
+  document.getElementById('obc').textContent=s.c;
+  document.getElementById('obi').textContent=s.i;
+  document.getElementById('obt').textContent=s.t;
+  document.getElementById('obb').textContent=s.b;
+  document.getElementById('obbtn').textContent=s.btn;
+  document.querySelectorAll('.ob-d').forEach((d,i)=>d.classList.toggle('on',i===obS));
+}
+function obDone(){
+  const ob=document.getElementById('OB');
+  ob.style.transition='opacity .5s,transform .5s';
+  ob.style.opacity='0';ob.style.transform='scale(1.04)';
+  setTimeout(()=>{ob.style.display='none';go('v-home');},480);
+}
+
+// ROUTER
+let hist=[];
+function go(id,bkTab){
+  const cur=document.querySelector('.view.active');
+  if(cur&&cur.id!==id){cur.classList.remove('active');cur.classList.add('prev');}
+  const nxt=document.getElementById(id);
+  if(!nxt)return;
+  nxt.classList.add('active');nxt.classList.remove('prev');
+  if(id!=='v-home')hist.push(cur?.id||'v-home');
+  if(bkTab)renderBK(bkTab);
+  if(id==='v-phrases')renderPH('all');
+  if(id==='v-dining')renderDIN('all');
+  setTimeout(()=>document.querySelectorAll('.view.prev').forEach(v=>v.classList.remove('prev')),400);
+}
+function goBack(){
+  const prev=hist.pop()||'v-home';
+  const cur=document.querySelector('.view.active');
+  if(cur){
+    cur.style.cssText='transition:transform .3s,opacity .3s;transform:translateX(100%);opacity:0';
+    setTimeout(()=>{cur.classList.remove('active');cur.style.cssText='';},300);
+  }
+  const t=document.getElementById(prev);
+  if(t)t.classList.add('active');
+}
+function bnav(id,btn){
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  go(id);
+}
+
+// BOOKING
+function renderBK(tab){
+  const d=BK[tab];if(!d)return;
+  document.getElementById('bk-t').textContent=d.title;
+  document.getElementById('bk-s').textContent=d.sub;
+  document.getElementById('bk-p1').textContent=d.p1.t;document.getElementById('bk-p1').className='pc '+d.p1.c;
+  document.getElementById('bk-p2').textContent=d.p2.t;document.getElementById('bk-p2').className='pc '+d.p2.c;
+  const map={hotels:0,flights:1,sights:2,food:3,taxi:4};
+  document.querySelectorAll('#bk-tabs .tp').forEach((t,i)=>t.classList.toggle('on',i===(map[tab]??0)));
+  document.getElementById('bk-list').innerHTML=d.items.map(item=>{
+    const tg=item.tags.map(t=>`<span class="tag ${t.c||''}">${t.t}</span>`).join('');
+    const st='★'.repeat(item.stars)+'☆'.repeat(5-item.stars);
+    return`<div class="bc" onclick="${item.key?`openDet('${item.key}')`:''};toast('Opening ${item.via}…')">
+      <div class="bi"><div class="bi-in" style="background:${item.grad}"><span style="background:rgba(0,0,0,.4);color:#fff;padding:3px 9px;border-radius:7px;font-size:10.5px;font-weight:700">Via ${item.via}</span></div></div>
+      <div class="bb2"><div class="bn2">${item.name}</div><div class="bl">📍 ${item.loc}</div>
+      <div class="br2"><div><div class="bp2">${item.price}<span class="bpe">${item.per}</span></div></div>
+      <div class="bst"><span class="st">${st}</span><span class="rn"> ${item.rating}</span><span class="rc"> (${item.count})</span></div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:10px">${tg}</div>
+      <button class="btn bp bb" style="margin-top:12px;border-radius:13px;font-size:13.5px" onclick="event.stopPropagation();toast('Opening ${item.via}…')">Book via ${item.via} →</button>
+      </div></div>`;
+  }).join('');
+}
+function swBk(tab,el){
+  document.querySelectorAll('#bk-tabs .tp').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');renderBK(tab);
+}
+
+// DINING
+function renderDIN(f){
+  const items=f==='all'?DIN_DATA:DIN_DATA.filter(r=>r.cuisine===f||r.cuisine==='all');
+  document.getElementById('din-list').innerHTML=items.map(r=>{
+    const tg=r.tags.map(t=>`<span class="tag ${t.c||''}">${t.t}</span>`).join('');
+    const st='★'.repeat(r.stars)+'☆'.repeat(5-r.stars);
+    return`<div class="rc2" onclick="${r.key?`openDet('${r.key}')`:''};toast('Opening restaurant…')">
+      <div class="ri"><div style="position:absolute;inset:0;background:${r.grad};display:flex;align-items:flex-end;padding:10px">
+        <span style="background:rgba(0,0,0,.4);color:#fff;padding:3px 9px;border-radius:7px;font-size:10px;font-weight:700">📍 ${r.loc}</span></div></div>
+      <div class="rb"><div class="rn2">${r.name}</div><div class="rcn">${r.cn}</div>
+      <div class="rm"><span class="st">${st}</span><span class="rn">${r.rating}</span><span class="rc">(${r.count})</span><span class="rp">${r.price}/person</span></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">${tg}</div>
+      <button class="btn bp bb" style="margin-top:11px;border-radius:13px;font-size:13px" onclick="event.stopPropagation();toast('Opening reservation…')">Reserve / 预订 →</button>
+      </div></div>`;
+  }).join('');
+}
+function swDin(f,el){
+  document.querySelectorAll('#din-tabs .tp').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');renderDIN(f);
+}
+
+// PHRASES
+function renderPH(cat){
+  const list=cat==='all'?PHRASES:PHRASES.filter(p=>p.cat===cat);
+  document.getElementById('ph-list').innerHTML=list.map(p=>`
+    <div class="prc">
+      <div class="prl">
+        <div class="pc3">${p.ico} ${p.cat.toUpperCase()}</div>
+        <div class="pcn">${p.cn}</div>
+        <div class="ppy">${p.py}</div>
+        <div class="pen">${p.en}</div>
+      </div>
+      <button class="ppl" onclick="speak('${p.cn.replace(/'/g,"\\'")}');event.stopPropagation()">🔊</button>
+    </div>`).join('');
+}
+function swPh(cat,el){
+  document.querySelectorAll('#ph-tabs .tpd').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');renderPH(cat);
+}
+
+// DETAIL
+function openDet(key){
+  const d=DETAILS[key];if(!d)return;
+  document.getElementById('det-img').style.background=d.grad;
+  document.getElementById('det-fav').textContent='🤍';
+  const amens=d.amenities.map(a=>`<div class="am"><div class="ami">${a.slice(0,2)}</div><span>${a.slice(2)}</span></div>`).join('');
+  const rvs=d.revs.map(r=>`<div class="rv"><div class="rvh"><div class="rva">${r.n[0]}</div><div><div class="rvn">${r.f} ${r.n}</div><div class="rvs">${r.s}</div></div></div><div class="rvt">${r.t}</div></div>`).join('');
+  document.getElementById('det-body').innerHTML=`
+    <div class="dn2">${d.name}</div><div class="dcn">${d.cn}</div>
+    <div class="dm"><div class="dp">${d.price}</div><div class="dpe">${d.per}</div>
+    <div class="dbg"><span class="st">${d.stars}</span>&nbsp;${d.rating}&nbsp;<span style="font-size:10.5px;color:#A07820">(${d.reviews})</span></div></div>
+    <div class="ds2"><h3>About · 简介</h3><div class="da">${d.about}</div></div>
+    <div class="ds2"><h3>Highlights · 亮点</h3><div class="ag">${amens}</div></div>
+    <div class="ds2"><h3>Reviews · 评价</h3>${rvs}</div><div style="height:10px"></div>`;
+  document.getElementById('det-footer').innerHTML=`
+    <button class="btn bp" style="flex:1;padding:14px;font-size:14px;border-radius:14px" onclick="toast('Opening ${d.v1}…')">${d.v1}</button>
+    <button class="btn bs" style="flex:1;padding:14px;font-size:14px;border-radius:14px" onclick="toast('Opening second option…')">${d.v2}</button>`;
+  document.getElementById('DET').classList.add('open');
+}
+function closeDet(){document.getElementById('DET').classList.remove('open')}
+function togFav(btn){btn.textContent=btn.textContent==='🤍'?'❤️':'🤍';toast(btn.textContent==='❤️'?'Saved to favourites ❤️':'Removed from favourites');}
+
+// SEARCH
+function openSearch(){
+  document.getElementById('SOV').classList.add('open');
+  setTimeout(()=>document.getElementById('si').focus(),350);
+}
+function closeSearch(){
+  document.getElementById('SOV').classList.remove('open');
+  document.getElementById('si').value='';
+  document.getElementById('srch-res').innerHTML='<div class="sempty">Start typing to explore China…<br><span style="font-family:var(--fs);font-size:18px;color:rgba(140,120,100,.4)">开始搜索</span></div>';
+}
+function doSearch(q){
+  const res=document.getElementById('srch-res');
+  if(!q.trim()){res.innerHTML='<div class="sempty">Start typing…</div>';return;}
+  const hits=SIDX.filter(i=>i.n.toLowerCase().includes(q.toLowerCase())||i.s.toLowerCase().includes(q.toLowerCase()));
+  if(!hits.length){res.innerHTML=`<div class="sempty">No results for "${q}"<br>Try: hotels, WeChat, phrases…</div>`;return;}
+  window._sh=hits;
+  res.innerHTML=hits.map((h,i)=>`<div class="sitem" onclick="srchGo(${i})">
+    <div class="sico" style="background:${h.bg}">${h.ico}</div>
+    <div><div class="snm">${h.n}</div><div class="ssb">${h.s}</div></div>
+  </div>`).join('');
+}
+function srchGo(i){closeSearch();setTimeout(()=>window._sh[i].fn(),300);}
+
+// TOAST
+let tt;
+function toast(msg){
+  const t=document.getElementById('TOAST');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// TTS
+function speak(text){
+  if(!window.speechSynthesis)return toast('🔊 '+text);
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='zh-CN';u.rate=0.85;u.pitch=1;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+// INIT
+renderBK('hotels');renderPH('all');renderDIN('all');
+</script>
+</body>
+</html>
